@@ -6,7 +6,6 @@ const menuToggleButton = document.getElementById("menuToggleButton");
 const menuBackdrop = document.getElementById("menuBackdrop");
 const sidebarNav = document.getElementById("sidebarNav");
 const playButton = document.getElementById("playButton");
-const stopButton = document.getElementById("stopButton");
 const rewindButton = document.getElementById("rewindButton");
 const fullscreenToggleButton = document.getElementById("fullscreenToggleButton");
 const proToggleButton = document.getElementById("proToggleButton");
@@ -58,7 +57,7 @@ const SUPPORTED_LYRICS_EXTENSIONS = new Set(["txt", "rtf"]);
 
 // velocidad Xn =BASE_SCROLL_SPEED_PX_PER_SECOND×n
 
-const BASE_SCROLL_SPEED_PX_PER_SECOND = 20;
+const BASE_SCROLL_SPEED_PX_PER_SECOND = 12;
 const SPEED_MULTIPLIERS = [1, 2, 3];
 
 // NORMAL / PRO1 (oculta líneas impares de cada párrafo) / PRO2 (oculta todas las líneas).
@@ -66,7 +65,7 @@ const PRO_MODES = ["normal", "pro1", "pro2"];
 const PRO_MODE_LABELS = { normal: "NORMAL", pro1: "PRO1", pro2: "PRO2" };
 // AJUSTAR CANTIDAD DE CARACTERES OCULTOS EN MODO PRO: cuántos caracteres del final de cada línea
 // se vuelven invisibles en PRO1/PRO2. Constante interna, no configurable por el usuario (ver PROJECT.md).
-const PRO_HIDDEN_CHAR_COUNT = 10;
+const PRO_HIDDEN_CHAR_COUNT = 12;
 
 // Catálogo de temas: se llena en initApp() leyendo lyrics/ en vivo (o su manifest de build como respaldo).
 let TRACKS = [];
@@ -878,7 +877,6 @@ const step = (timestamp) => {
 };
 
 bindControlActivation(playButton, togglePlayPause);
-bindControlActivation(stopButton, stopPlayback);
 bindControlActivation(rewindButton, rewindPlayback);
 bindControlActivation(fullscreenToggleButton, toggleFullscreen);
 bindControlActivation(proToggleButton, cycleProMode);
