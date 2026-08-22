@@ -2,6 +2,12 @@
 
 Ver [PROJECT.md](./PROJECT.md) para el objetivo y arquitectura, y [AGENT_INSTRUCTIONS.md](./AGENT_INSTRUCTIONS.md) para el flujo de trabajo del agente.
 
+## Versionado
+
+Repo: https://github.com/dariofin/burroDigital. Versión actual: **1.0.0** (primera versión en producción, campo `version` de `package.json`).
+
+Convención: cada vez que se sube una versión nueva a producción con un cliente, se sube `version` en `package.json` (semver) y se crea un tag de git `vX.Y.Z` sobre ese commit (`git tag -a vX.Y.Z -m "..."` + `git push origin vX.Y.Z`). Hasta nuevo aviso, se sigue trabajando sobre 1.0.0.
+
 ## Estructura
 
 | Carpeta/archivo                                    | Rol                                                 | ¿Va a `dist/`? |
