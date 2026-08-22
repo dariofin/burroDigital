@@ -1,0 +1,960 @@
+/* ==========================================================================
+   Variables globales, reseteo base y tema claro (override de --bd-*)
+   ========================================================================== */
+
+:root {
+  --bd-bg: rgb(22 22 22);
+  --bd-surface: rgb(42 42 42);
+  --bd-surface-soft: rgb(255 255 255 / 8%);
+  --bd-ink: rgb(245 245 245);
+  --bd-accent: rgb(132 166 140);
+  --bd-accent-strong: rgb(104 140 113);
+  --bd-shadow: rgb(0 0 0 / 14%);
+  --bd-border: rgb(255 255 255 / 18%);
+  --bd-focus-ring: rgb(210 225 214 / 72%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  font-family: "Avenir Next", "Gill Sans", "Segoe UI", sans-serif;
+  color: var(--bd-ink);
+  background: var(--bd-bg);
+}
+
+body.bd-theme-light {
+  --bd-bg: rgb(245 245 245);
+  --bd-surface: rgb(230 230 230);
+  --bd-surface-soft: rgb(0 0 0 / 6%);
+  --bd-ink: rgb(26 26 26);
+  --bd-accent: rgb(123 160 132);
+  --bd-accent-strong: rgb(95 134 105);
+  --bd-shadow: rgb(0 0 0 / 8%);
+  --bd-border: rgb(0 0 0 / 16%);
+  background: var(--bd-bg);
+}
+
+/* ==========================================================================
+   Layout general: grid principal (.bd) y cabecera superior
+   ========================================================================== */
+
+.bd {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr) 17rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1rem;
+  width: min(100vw, 120rem);
+  height: 100vh;
+  padding: 1rem 1.2rem 1.2rem;
+}
+
+.bd__header {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.bd__menu-toggle,
+.bd__backdrop {
+  display: none;
+}
+
+/* ==========================================================================
+   Sidebar: logo y lista de temas (nav generado en runtime por bd.js)
+   ========================================================================== */
+
+.bd__sidebar {
+  grid-column: 1;
+  grid-row: 2;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1rem;
+  height: 100%;
+  padding: 0.85rem;
+  border: 0.08rem solid var(--bd-border);
+  border-radius: 1.3rem;
+  background: var(--bd-surface);
+  box-shadow: 0 0.25rem 0.7rem var(--bd-shadow);
+}
+
+.bd__logo {
+  display: block;
+  width: 100%;
+  max-width: 15.5rem;
+  margin-inline: auto;
+  border-radius: 0.8rem;
+  border: 0.08rem solid rgb(255 255 255 / 20%);
+  box-shadow: 0 0.2rem 0.7rem var(--bd-shadow);
+}
+
+.bd__tracklist {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+}
+
+.bd__track-button {
+  min-height: 2.7rem;
+  padding: 0.45rem 0.75rem;
+  border: 0.08rem solid rgb(255 255 255 / 18%);
+  border-radius: 0.7rem;
+  color: var(--bd-ink);
+  font-size: 0.83rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  background: rgb(255 255 255 / 8%);
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease,
+    color 180ms ease;
+}
+
+.bd__track-button:hover {
+  transform: translateX(0.15rem);
+}
+
+.bd__track-button[aria-pressed="true"] {
+  border-color: rgb(147 184 156);
+  color: rgb(17 32 20);
+  background: var(--bd-accent);
+}
+
+/* ==========================================================================
+   Escenario: título y letras (teleprompter que anima .bd__lyrics-content)
+   ========================================================================== */
+
+.bd__stage {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: 1fr;
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.bd__title {
+  width: 100%;
+  margin: 0;
+  padding: 0.48rem 0.9rem;
+  border: 0.08rem solid var(--bd-border);
+  border-radius: 0.8rem;
+  background: var(--bd-surface);
+  box-shadow: 0 0.2rem 0.7rem var(--bd-shadow);
+  font-size: clamp(1rem, 1.55vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: 0.015em;
+}
+
+.bd__lyrics {
+  min-height: 0;
+  margin: 0;
+  padding: 1.8rem 1.9rem 2.3rem;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  border: 0.08rem solid var(--bd-border);
+  border-radius: 1rem;
+  background: var(--bd-surface);
+  box-shadow: 0 0.2rem 0.7rem var(--bd-shadow);
+}
+
+.bd__lyrics-content {
+  display: block;
+  padding-bottom: 6rem;
+  transform: translateY(0);
+  will-change: transform;
+}
+
+.bd__lyrics p {
+  margin: 0 0 3rem;
+  font-size: clamp(1.3rem, 1.8vw, 2.05rem);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.bd__lyric-line {
+  display: inline;
+}
+
+.bd__lyric-line--info {
+  color: rgb(140 140 140);
+  font-size: 0.82em;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+body.bd-theme-light .bd__lyric-line--info {
+  color: rgb(96 96 96);
+}
+
+/* ==========================================================================
+   Panel de controles: contenedor, "reproduciendo ahora" y agrupadores
+   ========================================================================== */
+
+.bd__controls {
+  grid-column: 3;
+  grid-row: 2;
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+}
+
+.bd__control-panel {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.5rem;
+  border: 0.08rem solid var(--bd-border);
+  border-radius: 1rem;
+  background: var(--bd-surface-soft);
+  box-shadow: 0 0.15rem 0.45rem var(--bd-shadow);
+}
+
+@media (min-width: 1280px) {
+  .bd {
+    grid-template-columns: 17rem minmax(0, 1fr) 18rem;
+    gap: 1.1rem;
+  }
+
+  .bd__lyrics {
+    padding: 2rem 2.1rem 2.6rem;
+  }
+}
+
+.bd__now-playing {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 0.08rem solid var(--bd-border);
+  border-radius: 0.8rem;
+  background: var(--bd-surface);
+  box-shadow: 0 0.15rem 0.45rem var(--bd-shadow);
+}
+
+.bd__now-playing-label {
+  color: rgb(130 130 130);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.bd__now-playing-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.bd__control-stack {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.bd__primary-control {
+  display: flex;
+  justify-content: center;
+}
+
+.bd__secondary-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.bd__theme-switch,
+.bd__transport,
+.bd__pro-button,
+.bd__speed-button,
+.bd__tool-button {
+  border: 0.08rem solid var(--bd-border);
+  border-radius: 0.95rem;
+  background: var(--bd-surface-soft);
+  box-shadow: 0 0.15rem 0.45rem var(--bd-shadow);
+}
+
+/* Interruptor de tema claro/oscuro (switch tipo iOS) */
+.bd__theme-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  min-width: 3.5rem;
+  min-height: 2.4rem;
+  padding: 0.2rem;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+.bd__theme-track {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 1.75rem;
+  border-radius: 999rem;
+  background: rgb(197 197 197 / 51%);
+}
+
+.bd__theme-thumb {
+  position: absolute;
+  top: 0.1rem;
+  left: 0.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.58rem;
+  height: 1.58rem;
+  border-radius: 999rem;
+  background: var(--bd-ink);
+  color: var(--bd-bg);
+  box-shadow: 0 0.08rem 0.2rem var(--bd-shadow);
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.bd__theme-switch[aria-pressed="false"] .bd__theme-thumb {
+  transform: translateX(1.52rem);
+}
+
+.bd__theme-icon {
+  position: absolute;
+  display: inline-flex;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.bd__theme-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: currentcolor;
+}
+
+.bd__theme-icon--sun {
+  opacity: 1;
+}
+
+.bd__theme-icon--moon {
+  opacity: 0;
+}
+
+.bd__theme-switch[aria-pressed="false"] .bd__theme-icon--sun {
+  opacity: 0;
+}
+
+.bd__theme-switch[aria-pressed="false"] .bd__theme-icon--moon {
+  opacity: 1;
+}
+
+/* Transporte: contenedor y botones de play/pause, stop y rebobinar */
+.bd__transport {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.45rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.bd__transport-button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  min-height: 4.7rem;
+  min-width: 4.7rem;
+  padding: 0.5rem 0.55rem;
+  border: 0;
+  border-radius: 0.72rem;
+  color: var(--bd-ink);
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  background: rgb(255 255 255 / 13%);
+  cursor: pointer;
+}
+
+.bd__transport-button--main {
+  width: 8.1rem;
+  min-height: 8.1rem;
+  padding: 0.75rem;
+  border-radius: 999rem;
+  font-size: 0.86rem;
+  letter-spacing: 0.06em;
+}
+
+.bd__transport-button--main .bd__icon {
+  width: 1.45rem;
+  height: 1.45rem;
+}
+
+.bd__transport-button--primary {
+  color: rgb(17 34 21);
+  background: var(--bd-accent);
+}
+
+.bd__transport-button--main {
+  color: rgb(24 24 24);
+  background: rgb(170 170 170);
+}
+
+.bd__transport-button--main[data-state="playing"] {
+  color: rgb(245 245 245);
+  background: rgb(188 46 46);
+}
+
+.bd__transport-button--main[data-state="idle"] {
+  color: rgb(24 24 24);
+  background: rgb(170 170 170);
+}
+
+.bd__button-label {
+  display: block;
+}
+
+.bd__transport-button .bd__icon {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+}
+
+.bd__transport-button svg {
+  width: 100%;
+  height: 100%;
+  fill: currentcolor;
+}
+
+.bd__icon--pause {
+  display: none;
+}
+
+.bd__transport-button--primary[data-state="playing"] .bd__icon--play {
+  display: none;
+}
+
+.bd__transport-button--primary[data-state="playing"] .bd__icon--pause {
+  display: inline-flex;
+}
+
+.bd__aux-controls {
+  padding: 0;
+}
+
+/* Botones auxiliares: MODO PRO y velocidad (X1/X2/X3) */
+.bd__pro-button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  min-height: 4.7rem;
+  min-width: 4.7rem;
+  padding: 0.4rem 0.5rem;
+  border: 0.08rem solid rgb(255 255 255 / 20%);
+  border-radius: 0.7rem;
+  color: var(--bd-ink);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  background: rgb(255 255 255 / 10%);
+  cursor: pointer;
+}
+
+.bd__pro-button .bd__icon,
+.bd__speed-button .bd__icon {
+  display: inline-flex;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.bd__pro-button svg,
+.bd__speed-button svg {
+  width: 100%;
+  height: 100%;
+  fill: currentcolor;
+}
+
+.bd__pro-button[aria-pressed="true"] {
+  color: rgb(17 34 21);
+  background: rgb(205 224 211);
+}
+
+.bd__track-button:focus-visible,
+.bd__theme-switch:focus-visible,
+.bd__transport-button:focus-visible,
+.bd__pro-button:focus-visible,
+.bd__speed-button:focus-visible,
+.bd__tool-button:focus-visible,
+.bd__menu-toggle:focus-visible {
+  outline: 0.24rem solid var(--bd-focus-ring);
+  outline-offset: 0.16rem;
+  box-shadow: 0 0 0 0.16rem rgb(0 0 0 / 22%);
+}
+
+/* Estado MODO PRO activo: oculta texto (bd--pro la pone reapplyProMode() en bd.js) */
+.bd--pro .bd__lyrics p .bd__pro-ghost {
+  opacity: 0;
+  text-shadow: none;
+  user-select: none;
+}
+
+.bd--pro .bd__lyrics p .bd__pro-final {
+  color: var(--bd-ink);
+  text-shadow: none;
+}
+
+/* ==========================================================================
+   Overrides puntuales del tema claro (bordes y colores que no cubren --bd-*)
+   ========================================================================== */
+
+body.bd-theme-light .bd__track-button,
+body.bd-theme-light .bd__theme-switch,
+body.bd-theme-light .bd__transport-button,
+body.bd-theme-light .bd__pro-button,
+body.bd-theme-light .bd__speed-button,
+body.bd-theme-light .bd__control-panel {
+  border-color: rgb(0 0 0 / 16%);
+}
+
+body.bd-theme-light {
+  --bd-focus-ring: rgb(54 94 66 / 46%);
+}
+
+body.bd-theme-light .bd__transport-button {
+  color: rgb(30 23 18);
+  background: rgb(0 0 0 / 7%);
+}
+
+body.bd-theme-light .bd__transport-button--primary {
+  color: rgb(245 245 245);
+  background: rgb(89 128 99);
+}
+
+body.bd-theme-light .bd__transport-button--main {
+  color: rgb(24 24 24);
+  background: rgb(176 176 176);
+}
+
+body.bd-theme-light .bd__transport-button--main[data-state="playing"] {
+  color: rgb(245 245 245);
+  background: rgb(202 52 52);
+}
+
+body.bd-theme-light .bd__theme-thumb {
+  background: rgb(255 255 255);
+  color: rgb(24 24 24);
+}
+
+/* ==========================================================================
+   Responsive: mobile / pantallas angostas (menú lateral colapsable)
+   ========================================================================== */
+
+@media (max-width: 1022px), (max-aspect-ratio: 10/13) {
+  .bd {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 0.7rem;
+    width: 100vw;
+    height: 100vh;
+    min-height: 100vh;
+    padding: 0.8rem 0.8rem 1rem;
+  }
+
+  .bd__header,
+  .bd__stage,
+  .bd__controls {
+    grid-column: 1;
+  }
+
+  .bd__stage {
+    grid-row: 3;
+  }
+
+  .bd__controls {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 25;
+  }
+
+  .bd__header {
+    gap: 0.55rem;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .bd__menu-toggle {
+    flex: 0 0 auto;
+    position: relative;
+    top: 0;
+    left: 0;
+    z-index: 34;
+    display: grid;
+    gap: 0.2rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0.55rem 0.55rem 0.4rem 0.55rem;
+    border: 1px solid var(--bd-border);
+    border-radius: 0.2rem;
+    background: rgb(0 0 0 / 45%);
+    cursor: pointer;
+  }
+
+  body.bd-theme-light .bd__menu-toggle {
+    background: rgb(245 245 245 / 92%);
+  }
+
+  body:not(.bd-theme-light) .bd__menu-toggle {
+    border-color: rgb(255 255 255 / 62%);
+    color: rgb(245 245 245);
+    background: rgb(24 24 24 / 92%);
+  }
+
+  body:not(.bd-theme-light) .bd__menu-line {
+    background: rgb(245 245 245);
+  }
+
+  .bd__menu-line {
+    display: block;
+    width: 100%;
+    height: 0.12rem;
+    border-radius: 99rem;
+    background: currentcolor;
+  }
+
+  .bd__sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 35;
+    width: min(82vw, 20rem);
+    height: 100vh;
+    transform: translateX(-104%);
+    transition: transform 220ms ease;
+  }
+
+  .bd--menu-open .bd__sidebar {
+    transform: translateX(0);
+  }
+
+  .bd__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+    border: 0;
+    background: rgb(0 0 0 / 36%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+  }
+
+  .bd--menu-open .bd__backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .bd__stage {
+    gap: 0.7rem;
+    min-height: 0;
+  }
+
+  .bd__title {
+    flex: 1 1 auto;
+    padding: 0.45rem 0.7rem;
+    color: var(--bd-ink);
+    font-size: clamp(0.95rem, 4.4vw, 1.15rem);
+  }
+
+  body:not(.bd-theme-light) .bd__title {
+    color: var(--bd-ink);
+  }
+
+  .bd__lyrics {
+    padding: 1.3rem 1rem 12rem;
+    border-radius: 0.9rem;
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+
+  .bd__lyrics-content {
+    padding-bottom: 20vh;
+  }
+
+  .bd__lyrics p {
+    font-size: clamp(1.1rem, 5vw, 1.52rem);
+    line-height: 1.36;
+  }
+
+  .bd__controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    align-items: stretch;
+    margin-top: 0.1rem;
+  }
+
+  .bd__control-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.45rem 0.6rem 0.35rem;
+    min-width: 0;
+    border: 0.08rem solid var(--bd-border);
+    border-radius: 0.9rem;
+    border-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    background: rgb(255 255 255);
+    color: rgb(24 24 24);
+    box-shadow: 0 0.15rem 0.45rem var(--bd-shadow);
+  }
+
+  body:not(.bd-theme-light) .bd__control-panel {
+    border-color: rgb(255 255 255 / 16%);
+    background: rgb(34 34 34 / 98%);
+    color: rgb(245 245 245);
+    box-shadow: 0 -0.15rem 0.45rem rgb(0 0 0 / 26%);
+  }
+
+  .bd__now-playing {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .bd__now-playing-label {
+    display: none;
+  }
+
+  .bd__now-playing-title {
+    color: var(--bd-ink);
+    font-size: 0.88rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .bd__action-row {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .bd__action-row > :first-child {
+    flex: 0 0 auto;
+  }
+
+  .bd__action-row > .bd__control-stack {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .bd__theme-switch {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    min-width: 3.25rem;
+    min-height: 2.45rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .bd__theme-track {
+    width: 3.25rem;
+    height: 1.75rem;
+  }
+
+  .bd__theme-thumb {
+    width: 1.58rem;
+    height: 1.58rem;
+  }
+
+  .bd__theme-switch[aria-pressed="false"] .bd__theme-thumb {
+    transform: translateX(1.28rem);
+  }
+
+  .bd__control-stack {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.24rem;
+    align-items: stretch;
+  }
+
+  .bd__primary-control {
+    display: flex;
+    flex: 1.3 1 0;
+    min-width: 0;
+  }
+
+  .bd__secondary-controls {
+    display: flex;
+    flex: 3 1 0;
+    min-width: 0;
+    gap: 0.24rem;
+  }
+
+  .bd__primary-control > .bd__transport-button,
+  .bd__secondary-controls > .bd__transport-button {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .bd__transport-button {
+    min-height: 2.45rem;
+    padding: 0.28rem;
+    border: 0.08rem solid var(--bd-border);
+    border-radius: 0.72rem;
+    font-size: 0;
+    letter-spacing: 0;
+  }
+
+  body:not(.bd-theme-light) .bd__transport-button {
+    border-color: rgb(255 255 255 / 18%);
+    color: rgb(245 245 245);
+    background: rgb(255 255 255 / 10%);
+  }
+
+  .bd__transport-button--main {
+    min-height: 2.45rem;
+    padding: 0.28rem;
+    border-radius: 0.72rem;
+  }
+
+  body:not(.bd-theme-light) .bd__transport-button--main {
+    color: rgb(24 24 24);
+    background: rgb(176 176 176);
+  }
+
+  body:not(.bd-theme-light) .bd__transport-button--main[data-state="playing"] {
+    color: rgb(245 245 245);
+    background: rgb(188 46 46);
+  }
+
+  .bd__button-label {
+    display: none;
+  }
+
+  .bd__transport-button .bd__icon {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .bd__transport-button--main .bd__icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .bd__pro-button {
+    min-height: 2.45rem;
+    /* min-width: 0; */
+    padding-inline: 0.28rem;
+  }
+
+  .bd__speed-button {
+    min-height: 2.45rem;
+    padding-inline: 0.28rem;
+  }
+
+  body:not(.bd-theme-light) .bd__pro-button {
+    border-color: rgb(255 255 255 / 18%);
+    color: rgb(245 245 245);
+    background: rgb(255 255 255 / 10%);
+  }
+
+  body:not(.bd-theme-light) .bd__speed-button {
+    border-color: rgb(255 255 255 / 18%);
+    color: rgb(245 245 245);
+    background: rgb(255 255 255 / 10%);
+  }
+
+  body:not(.bd-theme-light) .bd__pro-button[aria-pressed="true"] {
+    color: rgb(24 24 24);
+    background: rgb(205 224 211);
+  }
+
+  .bd__pro-button .bd__icon {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+}
+
+/* ==========================================================================
+   Responsive: pantallas grandes / TV (íconos más grandes)
+   ========================================================================== */
+
+@media (min-width: 1280px) and (min-aspect-ratio: 16/9) {
+  .bd__lyrics-content {
+    padding-bottom: 7.5rem;
+  }
+
+  .bd__tool-button .bd__icon {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .bd__tool-button--fs .bd__icon {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+
+  .bd__transport-button .bd__icon {
+    width: 1.26rem;
+    height: 1.26rem;
+  }
+
+  .bd__transport-button--main .bd__icon {
+    width: 1.95rem;
+    height: 1.95rem;
+  }
+
+  .bd__pro-button .bd__icon {
+    width: 1.28rem;
+    height: 1.28rem;
+  }
+
+  .bd__speed-button .bd__icon {
+    width: 1.28rem;
+    height: 1.28rem;
+  }
+
+  .bd__theme-icon {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+}

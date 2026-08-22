@@ -1,0 +1,7 @@
+# Cabeceras de seguridad. Ver README.md (sección "Seguridad").
+<IfModule mod_headers.c>
+  # Sitio 100% self-hosted (sin CDN/fuentes externas): default-src 'self' cubre todo.
+  Header set Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
