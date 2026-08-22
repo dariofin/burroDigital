@@ -469,7 +469,8 @@ body.bd-theme-light .bd__lyric-line--info {
 }
 
 /* Botones auxiliares: MODO PRO y velocidad (X1/X2/X3) */
-.bd__pro-button {
+.bd__pro-button,
+.bd__speed-button {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -502,9 +503,15 @@ body.bd-theme-light .bd__lyric-line--info {
   fill: currentcolor;
 }
 
-.bd__pro-button[aria-pressed="true"] {
+/* MODO PRO activo: PRO1 en verde, PRO2 en rojo pastel (distinguibles a simple vista) */
+.bd__pro-button--pro1 {
   color: rgb(17 34 21);
   background: rgb(205 224 211);
+}
+
+.bd__pro-button--pro2 {
+  color: rgb(46 17 17);
+  background: rgb(240 199 199);
 }
 
 .bd__track-button:focus-visible,
@@ -829,7 +836,9 @@ body.bd-theme-light .bd__theme-thumb {
   }
 
   .bd__primary-control > .bd__transport-button,
-  .bd__secondary-controls > .bd__transport-button {
+  .bd__secondary-controls > .bd__transport-button,
+  .bd__secondary-controls > .bd__pro-button,
+  .bd__secondary-controls > .bd__speed-button {
     flex: 1 1 0;
     width: auto;
     min-width: 0;
@@ -880,15 +889,15 @@ body.bd-theme-light .bd__theme-thumb {
     height: 1rem;
   }
 
-  .bd__pro-button {
-    min-height: 2.45rem;
-    /* min-width: 0; */
-    padding-inline: 0.28rem;
-  }
-
+  /* STOP, REINICIAR, PRO y VELOCIDAD deben verse todos del mismo tamaño (misma medida que
+     .bd__transport-button de arriba): mismo min-height, padding en las 4 direcciones y radio. */
+  .bd__pro-button,
   .bd__speed-button {
     min-height: 2.45rem;
-    padding-inline: 0.28rem;
+    padding: 0.28rem;
+    border-radius: 0.72rem;
+    font-size: 0;
+    letter-spacing: 0;
   }
 
   body:not(.bd-theme-light) .bd__pro-button {
@@ -903,14 +912,42 @@ body.bd-theme-light .bd__theme-thumb {
     background: rgb(255 255 255 / 10%);
   }
 
-  body:not(.bd-theme-light) .bd__pro-button[aria-pressed="true"] {
+  body:not(.bd-theme-light) .bd__pro-button--pro1 {
     color: rgb(24 24 24);
     background: rgb(205 224 211);
+  }
+
+  body:not(.bd-theme-light) .bd__pro-button--pro2 {
+    color: rgb(24 24 24);
+    background: rgb(240 199 199);
   }
 
   .bd__pro-button .bd__icon {
     width: 0.9rem;
     height: 0.9rem;
+  }
+
+  /* Botón de velocidad en mobile: en vez de ícono, una "pastilla" con el múltiplo activo
+     (estilo selector de velocidad de nota de voz de WhatsApp: 1x / 2x / 3x). */
+  .bd__speed-button .bd__icon {
+    display: none;
+  }
+
+  .bd__speed-button .bd__button-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.7rem;
+    padding: 0.18rem 0.35rem;
+    border-radius: 999rem;
+    background: rgb(255 255 255 / 18%);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+
+  body.bd-theme-light .bd__speed-button .bd__button-label {
+    background: rgb(0 0 0 / 12%);
   }
 }
 

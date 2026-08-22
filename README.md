@@ -4,7 +4,7 @@ Ver [PROJECT.md](./PROJECT.md) para el objetivo y arquitectura, y [AGENT_INSTRUC
 
 ## Versionado
 
-Repo: https://github.com/dariofin/burroDigital. Versión actual: **1.0.0** (primera versión en producción, campo `version` de `package.json`).
+Repo: github.com/dariofin/burroDigital. Versión actual: **1.0.0** (primera versión en producción, campo `version` de `package.json`).
 
 Convención: cada vez que se sube una versión nueva a producción con un cliente, se sube `version` en `package.json` (semver) y se crea un tag de git `vX.Y.Z` sobre ese commit (`git tag -a vX.Y.Z -m "..."` + `git push origin vX.Y.Z`). Hasta nuevo aviso, se sigue trabajando sobre 1.0.0.
 
@@ -56,7 +56,7 @@ El diagnóstico completo (bugs, deuda técnica, funcionalidades faltantes) se re
 - [x] Soporte `.html` removido (nunca estuvo en el objetivo del proyecto).
 - [x] Prefijo BEM unificado a `bd` (antes `tvc-murga`/`tvc-theme-light`).
 - [x] Velocidad de teleprompter constante en px/s (antes duración fija de 180s por tema) + botón de velocidad X1/X2/X3.
-- [ ] PRO1/PRO2 reales (hoy hay un solo modo PRO).
+- [x] PRO1/PRO2 reales (ciclo NORMAL→PRO1→PRO2, oculta los últimos X caracteres de las líneas correspondientes).
 - [ ] Botón de pantalla completa en la interfaz (la lógica en JS ya existe).
 
 No hay una bitácora separada: este estado se actualiza a medida que se cierran pasos.

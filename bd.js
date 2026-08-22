@@ -10,6 +10,7 @@ const stopButton = document.getElementById("stopButton");
 const rewindButton = document.getElementById("rewindButton");
 const fullscreenToggleButton = document.getElementById("fullscreenToggleButton");
 const proToggleButton = document.getElementById("proToggleButton");
+const proButtonLabel = document.getElementById("proButtonLabel");
 const speedToggleButton = document.getElementById("speedToggleButton");
 const speedButtonLabel = document.getElementById("speedButtonLabel");
 const themeToggleButton = document.getElementById("themeToggleButton");
@@ -25,7 +26,6 @@ let playbackStartedAt = null;
 let playbackElapsedMs = 0;
 let playbackProgress = 0;
 let playbackDurationMs = 1;
-let proModeEnabled = false;
 let currentTrackId = null;
 let trackLoadToken = 0;
 let trackIsLoading = false;
@@ -37,6 +37,9 @@ let lyricsMomentumFrameId = null;
 
 // Índice de SPEED_MULTIPLIERS; el botón de velocidad lo hace avanzar de forma cíclica.
 let speedMultiplierIndex = 0;
+
+// Índice de PRO_MODES; el botón de vista lo hace avanzar de forma cíclica (NORMAL→PRO1→PRO2).
+let proModeIndex = 0;
 
 const MANUAL_SCROLL_STEP = 140;
 const THEME_STORAGE_KEY = "bd-theme";
@@ -57,6 +60,13 @@ const SUPPORTED_LYRICS_EXTENSIONS = new Set(["txt", "rtf"]);
 
 const BASE_SCROLL_SPEED_PX_PER_SECOND = 20;
 const SPEED_MULTIPLIERS = [1, 2, 3];
+
+// NORMAL / PRO1 (oculta líneas impares de cada párrafo) / PRO2 (oculta todas las líneas).
+const PRO_MODES = ["normal", "pro1", "pro2"];
+const PRO_MODE_LABELS = { normal: "NORMAL", pro1: "PRO1", pro2: "PRO2" };
+// AJUSTAR CANTIDAD DE CARACTERES OCULTOS EN MODO PRO: cuántos caracteres del final de cada línea
+// se vuelven invisibles en PRO1/PRO2. Constante interna, no configurable por el usuario (ver PROJECT.md).
+const PRO_HIDDEN_CHAR_COUNT = 10;
 
 // Catálogo de temas: se llena en initApp() leyendo lyrics/ en vivo (o su manifest de build como respaldo).
 let TRACKS = [];
@@ -119,6 +129,26 @@ const computePlaybackDurationMs = () => {
 
   const speedPxPerSecond = BASE_SCROLL_SPEED_PX_PER_SECOND * getActiveSpeedMultiplier();
   return (travelDistance / speedPxPerSecond) * 1000;
+};
+
+// Envuelve un cambio que puede alterar la velocidad o el alto del contenido (cambiar la
+// velocidad, el modo PRO, o redimensionar la ventana): congela el scroll, aplica el cambio,
+// recalcula la duración sin perder la posición actual, y retoma la reproducción si estaba activa.
+const withFrozenPlayback = (mutate) => {
+  const wasPlaying = animationFrameId !== null;
+
+  if (wasPlaying) {
+    stopScroll();
+  }
+
+  mutate();
+  playbackDurationMs = computePlaybackDurationMs();
+  syncElapsedWithProgress();
+  applyPlaybackPosition();
+
+  if (wasPlaying) {
+    startScroll();
+  }
 };
 
 const applyPlaybackPosition = () => {
@@ -560,25 +590,28 @@ const fetchLyricsTrack = async (track) => {
   }
 };
 
+// Oculta los últimos PRO_HIDDEN_CHAR_COUNT caracteres de una línea (no los elimina: quedan en el
+// DOM con opacity:0, así conservan su espacio). Si la línea es más corta que eso, se deja intacta.
 const buildProLine = (line) => {
-  const visibleCharacterCount = 10;
   const normalizedLine = parseLine(line);
 
   if (!normalizedLine) {
     return "";
   }
 
-  if (normalizedLine.length <= visibleCharacterCount) {
+  if (normalizedLine.length <= PRO_HIDDEN_CHAR_COUNT) {
     return `<span class="bd__pro-final">${escapeHtml(normalizedLine)}</span>`;
   }
 
-  const visibleText = `${normalizedLine.slice(0, visibleCharacterCount)}...`;
-  const hiddenText = normalizedLine.slice(visibleCharacterCount);
+  const splitIndex = normalizedLine.length - PRO_HIDDEN_CHAR_COUNT;
+  const visibleText = normalizedLine.slice(0, splitIndex);
+  const hiddenText = normalizedLine.slice(splitIndex);
 
   return [`<span class="bd__pro-final">${escapeHtml(visibleText)}</span>`, `<span class="bd__pro-ghost" aria-hidden="true">${escapeHtml(hiddenText)}</span>`].join("");
 };
 
-const buildProParagraph = (paragraph) => {
+// PRO1: solo las líneas impares de cada párrafo (sin contar las de info). PRO2: todas.
+const buildProParagraph = (paragraph, mode) => {
   const sourceHtml = paragraph.dataset.originalHtml ?? paragraph.innerHTML;
   const sandbox = document.createElement("div");
   sandbox.innerHTML = sourceHtml;
@@ -595,15 +628,16 @@ const buildProParagraph = (paragraph) => {
         return lineElement.outerHTML;
       }
 
-      const originalText = parseLine(lineElement.textContent ?? "");
+      const isOddLine = textLineIndex % 2 === 1;
+      textLineIndex += 1;
 
-      if (textLineIndex % 2 === 1) {
-        textLineIndex += 1;
-        return buildProLine(originalText);
+      const shouldHide = mode === "pro2" || (mode === "pro1" && isOddLine);
+
+      if (!shouldHide) {
+        return lineElement.outerHTML;
       }
 
-      textLineIndex += 1;
-      return lineElement.outerHTML;
+      return buildProLine(parseLine(lineElement.textContent ?? ""));
     })
     .join("<br />");
 
@@ -626,55 +660,64 @@ const restoreParagraph = (paragraph) => {
   }
 };
 
+const getActiveProMode = () => PRO_MODES[proModeIndex];
+
+const updateProButtonLabel = () => {
+  const label = PRO_MODE_LABELS[getActiveProMode()];
+
+  if (proButtonLabel) {
+    proButtonLabel.textContent = label;
+  }
+
+  proToggleButton?.setAttribute("aria-label", `Modo de vista: ${label}. Tocar para cambiar.`);
+};
+
 const reapplyProMode = () => {
-  stage?.classList.toggle("bd--pro", proModeEnabled);
+  const mode = getActiveProMode();
+
+  stage?.classList.toggle("bd--pro", mode !== "normal");
+  proToggleButton?.classList.toggle("bd__pro-button--pro1", mode === "pro1");
+  proToggleButton?.classList.toggle("bd__pro-button--pro2", mode === "pro2");
 
   lyrics.querySelectorAll("p").forEach((paragraph) => {
     if (!paragraph.dataset.originalHtml) {
       paragraph.dataset.originalHtml = paragraph.innerHTML;
     }
 
-    if (proModeEnabled) {
-      buildProParagraph(paragraph);
-    } else {
+    if (mode === "normal") {
       restoreParagraph(paragraph);
+    } else {
+      buildProParagraph(paragraph, mode);
     }
   });
 
-  proToggleButton?.setAttribute("aria-pressed", String(proModeEnabled));
+  updateProButtonLabel();
 };
 
-const toggleProMode = () => {
-  proModeEnabled = !proModeEnabled;
-  reapplyProMode();
+// Cicla NORMAL → PRO1 → PRO2 → NORMAL sin perder la posición de scroll (ver withFrozenPlayback).
+const cycleProMode = () => {
+  withFrozenPlayback(() => {
+    proModeIndex = (proModeIndex + 1) % PRO_MODES.length;
+    reapplyProMode();
+  });
 };
 
 const updateSpeedButtonLabel = () => {
   const multiplier = getActiveSpeedMultiplier();
 
   if (speedButtonLabel) {
-    speedButtonLabel.textContent = `X${multiplier}`;
+    speedButtonLabel.textContent = `${multiplier}x`;
   }
 
-  speedToggleButton?.setAttribute("aria-label", `Velocidad del teleprompter: X${multiplier}. Tocar para cambiar.`);
+  speedToggleButton?.setAttribute("aria-label", `Velocidad del teleprompter: ${multiplier}x. Tocar para cambiar.`);
 };
 
 // Cambia de velocidad sin perder la posición actual: si estaba reproduciendo, la retoma.
 const cycleSpeed = () => {
-  const wasPlaying = animationFrameId !== null;
-
-  if (wasPlaying) {
-    stopScroll();
-  }
-
-  speedMultiplierIndex = (speedMultiplierIndex + 1) % SPEED_MULTIPLIERS.length;
-  playbackDurationMs = computePlaybackDurationMs();
-  syncElapsedWithProgress();
-  updateSpeedButtonLabel();
-
-  if (wasPlaying) {
-    startScroll();
-  }
+  withFrozenPlayback(() => {
+    speedMultiplierIndex = (speedMultiplierIndex + 1) % SPEED_MULTIPLIERS.length;
+    updateSpeedButtonLabel();
+  });
 };
 
 const requestFullscreen = async () => {
@@ -838,7 +881,7 @@ bindControlActivation(playButton, togglePlayPause);
 bindControlActivation(stopButton, stopPlayback);
 bindControlActivation(rewindButton, rewindPlayback);
 bindControlActivation(fullscreenToggleButton, toggleFullscreen);
-bindControlActivation(proToggleButton, toggleProMode);
+bindControlActivation(proToggleButton, cycleProMode);
 bindControlActivation(speedToggleButton, cycleSpeed);
 bindControlActivation(menuToggleButton, toggleMobileMenu);
 bindControlActivation(menuBackdrop, closeMobileMenu);
@@ -921,21 +964,7 @@ lyrics.addEventListener("touchcancel", handleLyricsTouchEnd);
 
 // Si cambia el alto visible (rotar pantalla, entrar/salir de pantalla completa), recalcular la
 // duración para que la velocidad en px/s se mantenga constante, sin perder la posición actual.
-const handleViewportChange = () => {
-  const wasPlaying = animationFrameId !== null;
-
-  if (wasPlaying) {
-    stopScroll();
-  }
-
-  playbackDurationMs = computePlaybackDurationMs();
-  syncElapsedWithProgress();
-  applyPlaybackPosition();
-
-  if (wasPlaying) {
-    startScroll();
-  }
-};
+const handleViewportChange = () => withFrozenPlayback(() => {});
 
 window.addEventListener("resize", handleViewportChange);
 document.addEventListener("fullscreenchange", syncFullscreenToggleState);
@@ -946,6 +975,7 @@ const initApp = async () => {
   setPlayState(PLAY_STATE_IDLE);
   syncFullscreenToggleState();
   updateSpeedButtonLabel();
+  updateProButtonLabel();
 
   const [config, tracks] = await Promise.all([loadConfig(), loadManifest()]);
 

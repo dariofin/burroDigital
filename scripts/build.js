@@ -1,10 +1,22 @@
-// Arma dist/ copiando solo los archivos que el hosting necesita para ejecutar el sistema.
+// Arma dist/<conjunto>/ copiando solo los archivos que el hosting necesita para ejecutar el
+// sistema. dist/ se ramifica: un conjunto = una subcarpeta, para poder tener varios clientes
+// (ej. dist/LaFrancesa, dist/LaZafada) sin pisarse entre sí.
 // No hay transpilación ni minificación: el core ya es HTML/CSS/JS plano.
-const { rmSync, mkdirSync, cpSync, existsSync, readdirSync, writeFileSync } = require("node:fs");
+const { rmSync, mkdirSync, cpSync, existsSync, readdirSync, readFileSync, writeFileSync } = require("node:fs");
 const { join, extname, basename } = require("node:path");
 
 const root = join(__dirname, "..");
-const dist = join(root, "dist");
+
+// Nombre de carpeta a partir de config.json → conjunto (sin acentos ni espacios): "La Francesa" -> "LaFrancesa".
+const sanitizeFolderName = (value) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9]/g, "");
+
+const config = JSON.parse(readFileSync(join(root, "config.json"), "utf8"));
+const clientFolder = sanitizeFolderName(config.conjunto || "conjunto");
+const dist = join(root, "dist", clientFolder);
 
 // Archivos y carpetas que sí deben llegar a producción.
 const RUNTIME_ITEMS = ["index.html", "bd.css", "bd.js", "config.json", "assets", "lyrics", ".htaccess"];
@@ -48,7 +60,7 @@ const buildLyricsManifest = () => {
 };
 
 rmSync(dist, { recursive: true, force: true });
-mkdirSync(dist);
+mkdirSync(dist, { recursive: true });
 
 for (const item of RUNTIME_ITEMS) {
   const source = join(root, item);
@@ -64,5 +76,5 @@ for (const item of RUNTIME_ITEMS) {
 const manifest = buildLyricsManifest();
 writeFileSync(join(dist, "lyrics", "manifest.json"), JSON.stringify(manifest, null, 2));
 
-console.log(`dist/ generado con: ${RUNTIME_ITEMS.join(", ")}`);
+console.log(`dist/${clientFolder}/ generado con: ${RUNTIME_ITEMS.join(", ")}`);
 console.log(`lyrics/manifest.json: ${manifest.length} tema(s) — ${manifest.map((t) => t.file).join(", ")}`);
